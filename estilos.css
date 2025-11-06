@@ -1,0 +1,87 @@
+
+/* Hoja de estilos de prueba */
+
+html {background-color: #F1F1F1;}
+
+body {
+  background-color: #ffff;
+  width: 80%;
+  margin: 0 auto;
+  padding: 1em;
+}
+
+h1 {
+  color: #007367;
+}
+
+h2 {
+  color: #509F54;
+}
+
+.izquierda { text-align: left !important; }
+.centrado { text-align: center; }
+.profile-name{
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.1;
+}
+.contact-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin: 12px 0 8px;
+}
+.btn-contact{
+  --c1:#10b981;
+  --c2:#06b6d4;
+  display:inline-flex;
+  align-items:center;
+  gap:.55rem;
+  padding:.65rem 1.05rem;
+  border-radius:9999px;
+  color:#fff;
+  font-weight:700;
+  text-decoration:none;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  box-shadow:0 10px 22px rgba(6,182,212,.35);
+  transform:translateY(0);
+  transition:transform .15s ease, box-shadow .2s ease, filter .2s ease;
+}
+.btn-contact:hover{
+  transform:translateY(-1px);
+  filter:saturate(1.08);
+  box-shadow:0 14px 28px rgba(16,185,129,.35);
+}
+.btn-contact:active{ transform:translateY(0); }
+.btn-contact:focus-visible{
+  outline:3px solid #a7f3d0;
+  outline-offset:2px;
+}
+.btn-contact .icon{
+  width:1.1em; height:1.1em; fill:currentColor; display:block;
+}
+.brand-gradient{
+  --c1:#10b981;
+  --c2:#06b6d4;
+  background: linear-gradient(135deg, var(--c1),var(--c2));
+  color: #fff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+#pie { 	background-color: #9cdfdd; 
+		width: 100%; 
+		height: 100px;
+		background-image: url("http://www.ucaece.edu.ar/wp-content/uploads/2017/02/logo2017.png");
+ 		background-repeat: no-repeat, repeat;
+ 		 background-position: center;
+}
+
+#cuadro {
+    background-color: #9cdfdd;
+    border: 5px ridge rgb(0, 255, 157);
+}

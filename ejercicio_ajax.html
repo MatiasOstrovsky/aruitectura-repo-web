@@ -1,0 +1,123 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <link rel="stylesheet" type="text/css" href="ajax.css">
+
+
+  <title>Ejercicio de AJAX</title>
+</head>
+
+<body>
+
+	<h1>Ejercicio de AJAX</h1>
+
+  <form action="#">
+    <label>URL:</label>
+    <input type="text" id="recurso" size="70" />
+    <input type="button" id="enviar" value="Mostrar contenidos" />
+  </form>
+
+  <div id="principal">
+    <h2>Contenidos del archivo:</h2>
+    <div id="contenidos"></div>
+
+    <h2>Cabeceras HTTP de la respuesta del servidor:</h2>
+    <div id="cabeceras"></div>
+  </div>
+
+  <div id="secundario">
+    <h2>Estados de la petición:</h2>
+    <div id="estados"></div>
+
+    <h2>Código de estado:</h2>
+    <div id="codigo"></div>
+  </div>
+  <script>
+  (() => {
+    const $ = s => document.querySelector(s);
+    const urlInput = $('#recurso');
+    const btn       = $('#enviar');
+    const contenidos= $('#contenidos');
+    const estados   = $('#estados');
+    const codigo    = $('#codigo');
+    const cabeceras = $('#cabeceras');
+
+    const STATES = {
+      0: 'UNSENT (no inicializado)',
+      1: 'OPENED (conexión abierta)',
+      2: 'HEADERS_RECEIVED (cabeceras recibidas)',
+      3: 'LOADING (descargando)',
+      4: 'DONE (completado)'
+    };
+
+    const log = msg => {
+      estados.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+      estados.scrollTop = estados.scrollHeight;
+    };
+
+    function hacerPeticion() {
+      // limpiar paneles
+      contenidos.textContent = '';
+      estados.textContent    = '';
+      codigo.textContent     = '';
+      cabeceras.textContent  = '';
+
+      const url = urlInput.value.trim();
+      if (!url) { log('Ingrese una URL'); urlInput.focus(); return; }
+
+      const xhr = new XMLHttpRequest();
+      // (opcional) cache buster para ver la petición real aunque haya caché
+      const u = url + (url.includes('?') ? '&' : '?') + '_ts=' + Date.now();
+
+      xhr.open('GET', u, true);
+      xhr.responseType = 'text';
+      xhr.timeout = 15000;
+
+      xhr.onreadystatechange = () => {
+        log(`readyState=${xhr.readyState} → ${STATES[xhr.readyState] || ''}`);
+
+        if (xhr.readyState >= 2) {
+          // Código + texto de estado
+          codigo.textContent = `${xhr.status} ${xhr.statusText || ''}`;
+          // Todas las cabeceras de respuesta
+          cabeceras.textContent = xhr.getAllResponseHeaders() || '(sin cabeceras)';
+        }
+        if (xhr.readyState === 3) {
+          // Mostrar lo que va llegando (si el servidor lo permite)
+          try { contenidos.textContent = xhr.responseText; } catch (_) {}
+        }
+        if (xhr.readyState === 4) {
+          contenidos.textContent =
+            (xhr.status >= 200 && xhr.status < 400)
+              ? (xhr.responseText ?? '(sin cuerpo)')
+              : `(sin contenido — status ${xhr.status})`;
+        }
+      };
+
+      xhr.onprogress = e => {
+        log(e.lengthComputable
+          ? `progreso: ${e.loaded}/${e.total} bytes`
+          : `progreso: ${e.loaded} bytes`);
+      };
+      xhr.onerror   = () => log('❌ Error de red (¿CORS?)');
+      xhr.ontimeout = () => log('⏱️ Timeout');
+      xhr.onloadend = () => log('🔚 loadend');
+
+      try {
+        xhr.send(null);
+        log('→ GET enviado');
+      } catch (e) {
+        log(`Error al enviar: ${e.message}`);
+      }
+    }
+
+    btn.addEventListener('click', hacerPeticion);
+    urlInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); hacerPeticion(); }
+    });
+  })();
+  </script>
+
+</body>
+</html>
